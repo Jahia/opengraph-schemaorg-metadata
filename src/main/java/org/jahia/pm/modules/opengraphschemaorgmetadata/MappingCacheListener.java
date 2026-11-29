@@ -3,6 +3,7 @@ package org.jahia.pm.modules.opengraphschemaorgmetadata;
 import org.jahia.api.Constants;
 import org.jahia.services.content.DefaultEventListener;
 import org.jahia.services.content.ExternalEventListener;
+import org.jahia.services.render.filter.cache.ModuleCacheProvider;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
@@ -16,7 +17,9 @@ import java.util.Set;
 
 /**
  * Removes the cached mappings of a site from {@link OpenGraphService} when its settings node changes in the default
- * workspace, or when the site node is removed.
+ * workspace, or when the site node is removed. Then it flushes the cached pages that depend on the settings path of the
+ * site, which {@code OpenGraphFilter} adds to each page. The flush comes after the removal, so a page that renders
+ * again reads the new mappings.
  * <p>
  * Jahia registers every OSGi service of type {@link DefaultEventListener}. The listener also receives the events of
  * the other cluster nodes, because it implements {@link ExternalEventListener}.
@@ -61,13 +64,18 @@ public class MappingCacheListener extends DefaultEventListener implements Extern
             try {
                 sitePaths.add(sitePath(events.nextEvent().getPath()));
             } catch (RepositoryException e) {
-                logger.warn("Cannot read the path of an event, so all the cached Open Graph mappings are removed: {}",
-                        e.getMessage());
+                logger.warn("Cannot read the path of an event, so all the cached Open Graph mappings and pages are "
+                        + "removed: {}", e.getMessage());
                 openGraphService.clearMappings();
+                ModuleCacheProvider.getInstance().flushCaches();
                 return;
             }
         }
-        sitePaths.forEach(openGraphService::clearMappings);
+        for (String sitePath : sitePaths) {
+            openGraphService.clearMappings(sitePath);
+            // Each cluster node receives the event, so each one flushes its own cache.
+            ModuleCacheProvider.getInstance().invalidate(OpenGraphService.settingsPath(sitePath), false);
+        }
     }
 
     /**
