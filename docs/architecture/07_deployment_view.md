@@ -21,7 +21,7 @@ flowchart LR
 |---|---|
 | `opengraph-schemaorg-metadata-<version>.jar` | The OSGi bundle: the Java classes, the CND, the forms files, the import files, the resource bundles and the UI under `javascript/apps/`. |
 | Jahia server | Jahia 8.2 with the modules `default`, `graphql-dxm-provider`, `jcontent` 3.8.1 and `app-shell` 4.0. |
-| Cluster | `MappingCacheListener` implements `ExternalEventListener`, so a change on one cluster node clears the cache on every node. |
+| Cluster | `MappingCacheListener` implements `ExternalEventListener`, so it receives a change from any cluster node. Each node then clears its cache of the mappings and flushes its cached pages of the site. |
 | Site | The module must be active on a site. The render filter and the admin route check it. |
 
 ## Infrastructure Level 2

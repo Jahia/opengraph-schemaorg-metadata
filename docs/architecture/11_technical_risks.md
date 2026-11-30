@@ -15,3 +15,9 @@
    the choices of `SourcePropertiesInitializer`.
 5. `OpenGraphService` holds the storage, the validation, the selection and the Open Graph resolution in one class of
    about 1,350 lines.
+6. The cache key of a page holds the site and not the host name. When a site answers on several host names, a cached
+   page carries the host of the request that filled the cache. That host is in the absolute URLs of `og:url`,
+   `og:image` and the JSON-LD block.
+7. The render filter reads the HTML of the template inside the HTML cache, where a fragment that the template renders
+   apart is a placeholder. A meta tag that such a fragment writes, such as a component in the head, stays beside the
+   tag of the mapping.

@@ -42,7 +42,7 @@ flowchart TB
 | Write guard: [`MappingWriteGuard.java`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/MappingWriteGuard.java) | The write guard refuses a change of a property of a mapping node to a user without `openGraphSchemaOrgMetadataManage` on its site. |
 | Choice lists: [`choicelist/`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/choicelist/) | The choice lists fill the fields of the mapping form in the Content Editor. |
 | GraphQL API: [`graphql/`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/graphql/) | The GraphQL API extends the schema of `graphql-dxm-provider` with the fields and the mutations of the module. |
-| Render filter: [`render/`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/render/) | The render filter writes the tags and the JSON-LD block of the main resource before the first `</head>` of a live or a preview page. |
+| Render filter: [`render/`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/render/) | The render filter writes the tags and the JSON-LD block of the main resource before the first `</head>` of a live or a preview page. It removes the template tags of the same properties, and it runs inside the HTML cache of Jahia. |
 | UI registration: [`init.tsx`](../../src/javascript/init.tsx), [`appShellRemotes.ts`](../../src/javascript/appShellRemotes.ts), [`bracedShare.tsx`](../../src/javascript/bracedShare.tsx) | The UI registration adds the admin route, the selector types and the handler `osmSourceChoices` of the module to the registry of jContent. The icon of the admin route is the braced share sign of `bracedShare.tsx`. |
 | Mapping screen: [`open-graph-settings/`](../../src/javascript/open-graph-settings/) | The mapping screen lists the mappings of a site, and opens the Content Editor to create or edit one. Its handler `osmSourceChoices` fills the source fields of the form when the content type changes. |
 | Content Editor extensions: [`open-graph-preview/`](../../src/javascript/open-graph-preview/), [`schema-org-preview/`](../../src/javascript/schema-org-preview/), [`editor-tags/`](../../src/javascript/editor-tags/), [`fieldSets.ts`](../../src/javascript/fieldSets.ts) | The Content Editor extensions show the values of a content and edit its custom values in the SEO section. |
@@ -102,7 +102,9 @@ flowchart TB
     og["resolve: Open Graph tags"]
     schema["SchemaOrgEntity.of: schema.org entity"]
     listener["MappingCacheListener"]
+    html["HTML cache of Jahia"]
     listener -- "clearMappings(site path)" --> cache
+    listener -- "then flush the pages that depend on the settings path" --> html
     cache -- "on a miss" --> read
     save -- "clearMappings(site path)" --> cache
     og -- "getMappings" --> cache
@@ -117,7 +119,7 @@ flowchart TB
 | [`SourceProperty`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/SourceProperty.java) | This value describes a property of a content type that can fill a property of a vocabulary. |
 | [`OgTag`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/OgTag.java) | One tag holds a text, or a node whose absolute URL the caller builds. |
 | [`SchemaOrgEntity`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/SchemaOrgEntity.java) | This class builds the schema.org entity of a content as an ordered map. |
-| [`MappingCacheListener`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/MappingCacheListener.java) | This JCR event listener removes the cached mappings of a site when its settings node or the site node changes. |
+| [`MappingCacheListener`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/MappingCacheListener.java) | This JCR event listener removes the cached mappings of a site when its settings node or the site node changes. Then it flushes the cached pages of the site from the HTML cache. |
 | [`InvalidMappingException`](../../src/main/java/org/jahia/pm/modules/opengraphschemaorgmetadata/InvalidMappingException.java) | This exception carries the message of a validation that fails. |
 
 The service validates a mapping in `saveMapping` before it writes:

@@ -127,6 +127,22 @@ describe('Open Graph tags in the head of live pages', () => {
         });
     });
 
+    // The filter runs inside the HTML cache, so the news page of the previous test is a cached page.
+    it('applies a change of the og:type of a mapping to a cached live page, with no publication', () => {
+        getLivePage(NEWS_PATH).then(page => expect(single(page, 'og:type')).to.equal('article'));
+        saveMapping({
+            ...NEWS_MAPPING,
+            ogType: 'website',
+            properties: NEWS_MAPPING.properties.filter(property => property.ogProperty.startsWith('og:'))
+        }).then(expectNoError);
+        getLivePage(NEWS_PATH).then(page => {
+            expect(single(page, 'og:type')).to.equal('website');
+            expect(metaContents(page, 'article:published_time'), 'website has no publication time').to.be.empty;
+        });
+        saveMapping(NEWS_MAPPING).then(expectNoError);
+        getLivePage(NEWS_PATH).then(page => expect(single(page, 'og:type')).to.equal('article'));
+    });
+
     it('stops writing the tags of a type as soon as its mapping is deleted', () => {
         deleteMapping('jnt:page').then(expectNoError);
         getLivePage(PAGE_PATH).then(page => {
