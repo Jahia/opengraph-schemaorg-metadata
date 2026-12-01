@@ -8,6 +8,7 @@ export const SCREEN_URL = `/jahia/jcontent/${SITE_KEY}/en/apps/openGraphSchemaOr
 const role = (name: string) => `[data-sel-role="${name}"]`;
 
 export const EMPTY = role('opengraph-schemaorg-metadata-empty');
+export const MAPPINGS = role('osm-mappings');
 export const ADD_MAPPING = role('osm-add-mapping');
 export const EDIT = role('osm-edit');
 export const DELETE = role('osm-delete');

@@ -23,6 +23,7 @@ import {
     fieldSetSwitch,
     LOAD_TIMEOUT,
     mappingRow,
+    MAPPINGS,
     menuItem,
     menuValues,
     NODE_TYPE_FIELD,
@@ -56,6 +57,11 @@ const TITLE: PropertyMapping = {ogProperty: 'og:title', sourceProperty: 'jcr:tit
 const DESCRIPTION: PropertyMapping = {ogProperty: 'og:description', sourceProperty: 'desc'};
 const PUBLISHED: PropertyMapping = {ogProperty: 'article:published_time', sourceProperty: 'date'};
 const VIDEO_TAG: PropertyMapping = {ogProperty: 'video:tag', sourceProperty: 'j:tagList'};
+// A window where the columns of fixed width once left about 11 pixels to the content type and its properties.
+const NARROW_SCREEN_WIDTH = 1146;
+// The columns of the content type and of the Open Graph properties, and their minimum width.
+const FLUID_COLUMNS = [0, 4];
+const FLUID_MIN_WIDTH = 160;
 // The Open Graph fields of an article mapping, in the order of the form: the properties of every og:type, the
 // og:type, then the properties of article, which the Content Editor moves after the og:type.
 const ARTICLE_FIELD_ORDER = [
@@ -76,6 +82,25 @@ const expectArticleFieldOrder = (names: string[]) => {
     const positions = ARTICLE_FIELD_ORDER.map(name => names.indexOf(name));
     expect(positions, 'every field is in the Open Graph fieldset').not.to.include(-1);
     expect(positions, 'the order of the fields').to.deep.equal([...positions].sort((a, b) => a - b));
+};
+
+// The card stays within the screen, each header sits above the cell of its column, and the content type and the Open
+// Graph properties keep their minimum width.
+const expectReadableTable = (paper: HTMLElement, nodeType: string) => {
+    expect(paper.getBoundingClientRect().right, 'right edge of the card').to.be.at.most(NARROW_SCREEN_WIDTH);
+    const heads = Array.from(paper.querySelectorAll('th'));
+    const cells = Array.from(paper.querySelectorAll(`[data-sel-node-type="${nodeType}"] td`));
+    expect(heads, 'one header per column').to.have.length(cells.length);
+    heads.forEach((head, index) => {
+        const headBox = head.getBoundingClientRect();
+        const cellBox = cells[index].getBoundingClientRect();
+        expect(headBox.left, `left of column ${index}`).to.be.closeTo(cellBox.left, 1);
+        expect(headBox.width, `width of column ${index}`).to.be.closeTo(cellBox.width, 1);
+        expect(head.scrollWidth, `header ${index} within its column`).to.be.at.most(head.clientWidth);
+    });
+    FLUID_COLUMNS.forEach(index =>
+        expect(cells[index].getBoundingClientRect().width, `width of column ${index}`).to.be.at.least(FLUID_MIN_WIDTH)
+    );
 };
 
 describe('Open Graph & schema.org mapping screen', () => {
@@ -151,6 +176,12 @@ describe('Open Graph & schema.org mapping screen', () => {
             chooseSources([DESCRIPTION]);
             save();
             mappingRow(NEWS_TYPE).should('contain.text', propertiesText([TITLE, DESCRIPTION, PUBLISHED]));
+        });
+
+        it('keeps each header above its column, and shows the content type and its properties, on a narrow screen', () => {
+            cy.viewport(NARROW_SCREEN_WIDTH, 900);
+            mappingRow(NEWS_TYPE).should('exist');
+            cy.get(MAPPINGS).should(paper => expectReadableTable(paper[0], NEWS_TYPE));
         });
 
         it('fills the source lists with one query per content type, and with none when the form of a mapping opens', () => {
