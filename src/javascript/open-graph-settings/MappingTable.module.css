@@ -1,0 +1,6 @@
+/* The card scrolls sideways on a screen narrower than the minimum width of the table. */
+.scroller {
+  overflow-x: auto;
+  /* jContent sizes its wrapping flex column to the min-content width of the screen, so the table must not widen it. */
+  contain: inline-size;
+}
