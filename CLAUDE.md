@@ -11,11 +11,17 @@ yarn install                  # Frontend dependencies
 yarn lint                     # oxlint, rules of oxlint.config.ts
 yarn typecheck                # Types of the queries from schema.graphql, then the type check of src/javascript
 yarn gql.tada check           # Each query against schema.graphql; yarn build runs it too
-git diff --name-only --diff-filter=A origin/main...HEAD | xargs yarn dprint check --allow-no-files   # Format of the added files
+git diff --name-only --diff-filter=A origin/main...HEAD | xargs -r yarn dprint check --allow-no-files   # Format of the added files
 mvn -s .github/maven.settings.xml clean install   # Vite build, target/opengraph-schemaorg-metadata-*.jar
 ```
 
 The Maven settings file reads the Nexus credentials from the variables `NEXUS_USERNAME` and `NEXUS_PASSWORD` in the environment. The file `mise.toml` pins the version of each build tool: Java `temurin-17`, Node `22`, Yarn `4.13.0` and Maven `3`.
+
+`schema.graphql` is the GraphQL schema of a Jahia that runs the module. A change to a GraphQL type of the module also changes `schema.graphql`. Deploy the module, sign in as `root`, and pass the `JSESSIONID` of the session to the introspection:
+
+```bash
+yarn gql.tada generate schema http://localhost:8080/modules/graphql --header "Cookie: JSESSIONID=<id>" --header "Origin: http://localhost:8080" --output schema.graphql
+```
 
 ## Deploy
 
