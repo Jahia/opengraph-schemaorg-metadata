@@ -9,7 +9,8 @@
 ```bash
 yarn install                  # Frontend dependencies
 yarn lint                     # oxlint, rules of oxlint.config.ts
-yarn tsc --noEmit             # Type check of src/javascript
+yarn typecheck                # Types of the queries from schema.graphql, then the type check of src/javascript
+yarn gql.tada check           # Each query against schema.graphql; yarn build runs it too
 git diff --name-only --diff-filter=A origin/main...HEAD | xargs yarn dprint check --allow-no-files   # Format of the added files
 mvn -s .github/maven.settings.xml clean install   # Vite build, target/opengraph-schemaorg-metadata-*.jar
 ```

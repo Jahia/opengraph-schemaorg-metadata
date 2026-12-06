@@ -22,3 +22,6 @@ src/main/resources/javascript/apps
 
 # Credentials — never commit
 .env
+
+# Types that gql.tada generates from schema.graphql
+src/javascript/graphql-env.d.ts

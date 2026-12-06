@@ -1,29 +1,7 @@
-import { gql } from "@apollo/client";
+import { graphql, type VariablesOf } from "gql.tada";
+import type { Result } from "../gqlResult.ts";
 
-export type PropertyMapping = { ogProperty: string; sourceProperty: string };
-
-export type SchemaPropertyMapping = { schemaProperty: string; sourceProperty: string };
-
-export type TypeMapping = {
-  uuid: string;
-  nodeType: string;
-  nodeTypeDisplayName: string | null;
-  templateName: string | null;
-  ogType: string | null;
-  properties: PropertyMapping[];
-  schemaType: string | null;
-  schemaProperties: SchemaPropertyMapping[];
-};
-
-export type ScreenData = {
-  jcr: {
-    nodeByPath: { openGraphMappings: TypeMapping[] | null } | null;
-  } | null;
-};
-
-export type ScreenVariables = { path: string; language: string };
-
-export const SCREEN_QUERY = gql`
+export const SCREEN_QUERY = graphql(`
   query openGraphSchemaOrgMetadataScreen($path: String!, $language: String!) {
     jcr {
       nodeByPath(path: $path) {
@@ -46,13 +24,15 @@ export const SCREEN_QUERY = gql`
       }
     }
   }
-`;
+`);
 
-export type CreateSettingsData = { jcr: { mutateNode: { createOpenGraphSettings: string } | null } | null };
+export type ScreenData = Result<typeof SCREEN_QUERY>;
 
-export type CreateSettingsVariables = { path: string };
+export type ScreenVariables = VariablesOf<typeof SCREEN_QUERY>;
 
-export const CREATE_SETTINGS = gql`
+export type TypeMapping = NonNullable<NonNullable<NonNullable<ScreenData["jcr"]>["nodeByPath"]>["openGraphMappings"]>[number];
+
+export const CREATE_SETTINGS = graphql(`
   mutation openGraphSchemaOrgMetadataCreateSettings($path: String!) {
     jcr {
       mutateNode(pathOrId: $path) {
@@ -60,13 +40,13 @@ export const CREATE_SETTINGS = gql`
       }
     }
   }
-`;
+`);
 
-export type DeleteMappingData = { jcr: { mutateNode: { deleteOpenGraphMapping: boolean } | null } | null };
+export type CreateSettingsData = Result<typeof CREATE_SETTINGS>;
 
-export type DeleteMappingVariables = { path: string; nodeType: string; templateName: string | null };
+export type CreateSettingsVariables = VariablesOf<typeof CREATE_SETTINGS>;
 
-export const DELETE_MAPPING = gql`
+export const DELETE_MAPPING = graphql(`
   mutation openGraphSchemaOrgMetadataDeleteMapping($path: String!, $nodeType: String!, $templateName: String) {
     jcr {
       mutateNode(pathOrId: $path) {
@@ -74,6 +54,10 @@ export const DELETE_MAPPING = gql`
       }
     }
   }
-`;
+`);
+
+export type DeleteMappingData = Result<typeof DELETE_MAPPING>;
+
+export type DeleteMappingVariables = VariablesOf<typeof DELETE_MAPPING>;
 
 export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));

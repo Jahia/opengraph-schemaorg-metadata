@@ -21,6 +21,11 @@ async function load() {
 
 export default {
   extends: [await load()],
-  ignorePatterns: ["tests/**", "src/main/resources/javascript/**", ".__mf__temp/**"],
+  ignorePatterns: [
+    "tests/**",
+    "src/main/resources/javascript/**",
+    ".__mf__temp/**",
+    "src/javascript/graphql-env.d.ts",
+  ],
   rules: {},
 };
