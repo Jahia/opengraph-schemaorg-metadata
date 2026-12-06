@@ -8,7 +8,7 @@
   "scripts": {
     "build": "vite build",
     "build:dev": "vite build --mode development",
-    "lint": "eslint --ext js,jsx,ts,tsx,json,cjs,mjs .",
+    "lint": "oxlint",
     "lint:fix": "yarn lint --fix"
   },
   "_comment-dependencies": "peerDependencies are the singletons of app-shell 4, and devDependencies holds a copy of each at the version app-shell 4.0.0 provides. dependencies are bundled and shared pooled.",
@@ -26,19 +26,15 @@
     "@jahia/moonstone": "^2.21.1"
   },
   "devDependencies": {
-    "@jahia/eslint-config": "^2.2.0",
     "@jahia/ui-extender": "2.0.0",
     "@jahia/vite-federation-plugin": "0.2.1",
     "@types/react": "~18.3",
     "@types/react-dom": "~18.3",
-    "@typescript-eslint/eslint-plugin": "^8.51.0",
-    "@typescript-eslint/parser": "^8.51.0",
     "dprint": "^0.66.1",
-    "eslint": "^8.57.1",
-    "eslint-plugin-json": "^4.0.1",
     "formik": "2.4.9",
     "graphql": "^16.13.1",
     "i18next": "23.16.8",
+    "oxlint": "^1.96.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-i18next": "15.7.4",
