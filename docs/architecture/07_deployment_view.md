@@ -29,7 +29,8 @@ flowchart LR
 ### Build of the bundle
 
 `mvn -s .github/maven.settings.xml clean install` runs `frontend-maven-plugin`. The plugin installs Node `v22.14.0` and
-runs `yarn install` and `yarn build`. Vite writes the UI to `src/main/resources/javascript/apps/`, and
+runs `yarn install` and `yarn build`. The build first types the GraphQL queries of the UI from the committed
+GraphQL schema, and stops on a query that the schema does not accept. Vite writes the UI to `src/main/resources/javascript/apps/`, and
 `maven-bundle-plugin` builds the bundle with the Declarative Services annotations. The profile `dev` runs
 `yarn build:dev` instead.
 
@@ -37,5 +38,5 @@ runs `yarn install` and `yarn build`. Vite writes the UI to `src/main/resources/
 
 [`tests/docker-compose.yml`](../../tests/docker-compose.yml) starts a Jahia container and a Cypress container. The
 provisioning manifests install `grid` 8.1.0 and `news` 3.4.0, then every `*-SNAPSHOT.jar` of `artifacts/`. The workflow
-[`on-code-change.yml`](../../.github/workflows/on-code-change.yml) runs the build, the static analysis, the integration
-tests and the Sonar analysis on each pull request.
+[`on-code-change.yml`](../../.github/workflows/on-code-change.yml) runs the build, the static analysis, the format check of
+the files that the pull request adds, the integration tests and the Sonar analysis on each pull request.

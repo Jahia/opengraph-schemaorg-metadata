@@ -1,21 +1,9 @@
-import { gql, useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client";
+import { graphql, type VariablesOf } from "gql.tada";
+import type { Result } from "../gqlResult.ts";
 import { useEffect, useRef } from "react";
 
-export type OgTag = { property: string; content: string | null; nodePath: string | null; sourceProperty: string | null };
-
-export type PreviewData = {
-  jcr: {
-    nodeById: {
-      openGraphTags: OgTag[] | null;
-      schemaOrgJsonLd: string | null;
-      site: { serverName: string | null } | null;
-    } | null;
-  } | null;
-};
-
-export type PreviewVariables = { uuid: string; language: string };
-
-export const PREVIEW_QUERY = gql`
+export const PREVIEW_QUERY = graphql(`
   query openGraphSchemaOrgMetadataPreview($uuid: String!, $language: String!) {
     jcr {
       nodeById(uuid: $uuid) {
@@ -32,7 +20,13 @@ export const PREVIEW_QUERY = gql`
       }
     }
   }
-`;
+`);
+
+export type PreviewData = Result<typeof PREVIEW_QUERY>;
+
+export type PreviewVariables = VariablesOf<typeof PREVIEW_QUERY>;
+
+export type OgTag = NonNullable<NonNullable<NonNullable<PreviewData["jcr"]>["nodeById"]>["openGraphTags"]>[number];
 
 // The values of the saved node in the edit workspace, the default of the field jcr, for the read-only fields of both
 // vocabularies. Each field knows whether the other vocabulary has values, so it can tell a vocabulary that is off from
