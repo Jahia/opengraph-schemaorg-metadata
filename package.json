@@ -33,6 +33,7 @@
     "@types/react-dom": "~18.3",
     "@typescript-eslint/eslint-plugin": "^8.51.0",
     "@typescript-eslint/parser": "^8.51.0",
+    "dprint": "^0.66.1",
     "eslint": "^8.57.1",
     "eslint-plugin-json": "^4.0.1",
     "formik": "2.4.9",

@@ -10,6 +10,7 @@
 yarn install                  # Frontend dependencies
 yarn lint                     # ESLint
 yarn tsc --noEmit             # Type check of src/javascript
+git diff --name-only --diff-filter=A origin/main...HEAD | xargs yarn dprint check --allow-no-files   # Format of the added files
 mvn -s .github/maven.settings.xml clean install   # Vite build, target/opengraph-schemaorg-metadata-*.jar
 ```
 
