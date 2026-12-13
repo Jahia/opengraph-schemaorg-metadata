@@ -24,6 +24,35 @@ jobs:
         with:
           auditci_level: critical
 
+  format:
+    name: Format check (added files)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: yarn install --immutable
+      - name: List the files that the pull request adds
+        id: added
+        run: |
+          git diff --name-only --diff-filter=A "origin/${{ github.base_ref }}...HEAD" > added-files.txt
+          echo "java=$(grep -c '\.java$' added-files.txt || true)" >> "$GITHUB_OUTPUT"
+      - name: Install palantir-java-format
+        if: steps.added.outputs.java != '0'
+        run: |
+          version=2.103.0
+          sha256=a121c1a7c0e1608b5d6ed3d7f4a3fbb01eb9d2f3f58f2d497f1284f801ae1896
+          curl -fsSL -o palantir-java-format "https://repo1.maven.org/maven2/com/palantir/javaformat/palantir-java-format-native/${version}/palantir-java-format-native-${version}-nativeImage-linux-glibc_x86-64.bin"
+          echo "${sha256}  palantir-java-format" | sha256sum -c -
+          chmod +x palantir-java-format
+          sudo mv palantir-java-format /usr/local/bin/
+      - name: dprint check
+        run: xargs --no-run-if-empty yarn dprint check --allow-no-files < added-files.txt
+
   build:
     name: Build Module
     needs: update-signature
