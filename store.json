@@ -1,0 +1,26 @@
+{
+  "name": "opengraph-schemaorg-metadata",
+  "groupId": "org.jahia.pm.modules",
+  "title": "Open Graph & Schema.org Metadata",
+  "description": "store/description.md",
+  "license": "MIT",
+  "author": "Jahia Solutions Group",
+  "authorUrl": "https://www.jahia.com",
+  "requiredVersion": "8.2.2.0",
+  "dependencies": [
+    "default",
+    "graphql-dxm-provider",
+    "jcontent",
+    "app-shell"
+  ],
+  "versions": [
+    {
+      "version": "0.1.0",
+      "artifact": "https://devtools.jahia.com/nexus/content/groups/public/org/jahia/pm/modules/opengraph-schemaorg-metadata/0.1.0/opengraph-schemaorg-metadata-0.1.0.jar",
+      "sha256": "a4f94b724ea35e1461fe26e9350c14f53e98c81e87f0e1d6588c2f86a0705436",
+      "date": "2026-11-05",
+      "tag": "0_1_0",
+      "notes": "store/0.1.0/notes.md"
+    }
+  ]
+}
