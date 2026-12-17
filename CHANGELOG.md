@@ -1,5 +1,9 @@
 # opengraph-schemaorg-metadata Changelog
 
+## 0.2.0
+
+* Fixed the Open Graph tags of a mapping so they replace the tags that a template already writes, such as og:type.
+
 ## 0.1.0
 
 * Added the Open Graph tags and a `twitter:card` tag of each mapped content to the head of its live page.
