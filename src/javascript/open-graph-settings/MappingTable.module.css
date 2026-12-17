@@ -1,0 +1,4 @@
+/* The Moonstone tooltip wraps its button in a block, so the two buttons of a row would stack. */
+.action {
+  display: inline-block;
+}

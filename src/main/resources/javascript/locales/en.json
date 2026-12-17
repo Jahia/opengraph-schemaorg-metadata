@@ -18,7 +18,10 @@
       "edit": "Edit",
       "delete": "Delete",
       "confirmDelete": "Confirm deletion",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "deleteTitle": "Delete the mapping?",
+      "deleteMessage": "The mapping of {{contentType}} for the template {{template}} will be deleted.",
+      "deleteMessageAnyTemplate": "The mapping of {{contentType}} for all templates will be deleted."
     }
   },
   "preview": {

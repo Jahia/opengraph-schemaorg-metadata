@@ -8,10 +8,13 @@ export const SCREEN_URL = `/jahia/jcontent/${SITE_KEY}/en/apps/openGraphSchemaOr
 const role = (name: string) => `[data-sel-role="${name}"]`;
 
 export const EMPTY = role('opengraph-schemaorg-metadata-empty');
+export const MAPPINGS = role('osm-mappings');
 export const ADD_MAPPING = role('osm-add-mapping');
 export const EDIT = role('osm-edit');
 export const DELETE = role('osm-delete');
+export const DELETE_DIALOG = role('osm-delete-dialog');
 export const CONFIRM_DELETE = role('osm-confirm-delete');
+export const CANCEL_DELETE = role('osm-cancel-delete');
 
 export const CONTENT_EDITOR = '[aria-labelledby="dialog-content-editor"]';
 const CREATE = role('createButton');

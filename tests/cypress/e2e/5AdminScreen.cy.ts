@@ -13,16 +13,19 @@ import {
     choose,
     chooseSources,
     close,
+    CANCEL_DELETE,
     CONFIRM_DELETE,
     CONTENT_EDITOR,
     create,
     DELETE,
+    DELETE_DIALOG,
     EDIT,
     EMPTY,
     fieldNamesIn,
     fieldSetSwitch,
     LOAD_TIMEOUT,
     mappingRow,
+    MAPPINGS,
     menuItem,
     menuValues,
     NODE_TYPE_FIELD,
@@ -56,6 +59,11 @@ const TITLE: PropertyMapping = {ogProperty: 'og:title', sourceProperty: 'jcr:tit
 const DESCRIPTION: PropertyMapping = {ogProperty: 'og:description', sourceProperty: 'desc'};
 const PUBLISHED: PropertyMapping = {ogProperty: 'article:published_time', sourceProperty: 'date'};
 const VIDEO_TAG: PropertyMapping = {ogProperty: 'video:tag', sourceProperty: 'j:tagList'};
+// A window 1146 pixels wide leaves the screen a content area of about 780 pixels, with the jContent navigation open.
+const NARROW_SCREEN_WIDTH = 1146;
+// The columns of the content type and of the Open Graph properties, and the width each keeps in that window.
+const FLUID_COLUMNS = [0, 4];
+const FLUID_MIN_WIDTH = 100;
 // The Open Graph fields of an article mapping, in the order of the form: the properties of every og:type, the
 // og:type, then the properties of article, which the Content Editor moves after the og:type.
 const ARTICLE_FIELD_ORDER = [
@@ -76,6 +84,30 @@ const expectArticleFieldOrder = (names: string[]) => {
     const positions = ARTICLE_FIELD_ORDER.map(name => names.indexOf(name));
     expect(positions, 'every field is in the Open Graph fieldset').not.to.include(-1);
     expect(positions, 'the order of the fields').to.deep.equal([...positions].sort((a, b) => a - b));
+};
+
+// The table fits the card, its buttons stay inside the card, each header sits above the cell of its column, and the
+// content type and the Open Graph properties keep a readable width.
+const expectReadableTable = (paper: HTMLElement, nodeType: string) => {
+    const paperBox = paper.getBoundingClientRect();
+    expect(paperBox.right, 'right edge of the card').to.be.at.most(NARROW_SCREEN_WIDTH);
+    expect(paper.scrollWidth, 'width of the table').to.be.at.most(paper.clientWidth);
+    paper.querySelectorAll(`[data-sel-node-type="${nodeType}"] button`).forEach(button => {
+        expect(button.getBoundingClientRect().right, 'right edge of a button').to.be.at.most(paperBox.right);
+    });
+    const heads = Array.from(paper.querySelectorAll('th'));
+    const cells = Array.from(paper.querySelectorAll(`[data-sel-node-type="${nodeType}"] td`));
+    expect(heads, 'one header per column').to.have.length(cells.length);
+    heads.forEach((head, index) => {
+        const headBox = head.getBoundingClientRect();
+        const cellBox = cells[index].getBoundingClientRect();
+        expect(headBox.left, `left of column ${index}`).to.be.closeTo(cellBox.left, 1);
+        expect(headBox.width, `width of column ${index}`).to.be.closeTo(cellBox.width, 1);
+        expect(head.scrollWidth, `header ${index} within its column`).to.be.at.most(head.clientWidth);
+    });
+    FLUID_COLUMNS.forEach(index =>
+        expect(cells[index].getBoundingClientRect().width, `width of column ${index}`).to.be.at.least(FLUID_MIN_WIDTH)
+    );
 };
 
 describe('Open Graph & schema.org mapping screen', () => {
@@ -151,6 +183,12 @@ describe('Open Graph & schema.org mapping screen', () => {
             chooseSources([DESCRIPTION]);
             save();
             mappingRow(NEWS_TYPE).should('contain.text', propertiesText([TITLE, DESCRIPTION, PUBLISHED]));
+        });
+
+        it('fits the table and its buttons in a narrow screen, with each header above its column', () => {
+            cy.viewport(NARROW_SCREEN_WIDTH, 900);
+            mappingRow(NEWS_TYPE).should('exist');
+            cy.get(MAPPINGS).should(paper => expectReadableTable(paper[0], NEWS_TYPE));
         });
 
         it('fills the source lists with one query per content type, and with none when the form of a mapping opens', () => {
@@ -275,9 +313,13 @@ describe('Open Graph & schema.org mapping screen', () => {
             cancelAndDiscard();
         });
 
-        it('deletes the mapping with "Delete", then "Confirm deletion"', () => {
+        it('deletes the mapping with "Delete", then "Confirm deletion" in the dialog', () => {
             mappingRow(NEWS_TYPE).find(DELETE).click();
-            mappingRow(NEWS_TYPE).find(CONFIRM_DELETE).click();
+            cy.get(DELETE_DIALOG).should('contain.text', `The mapping of News entry (${NEWS_TYPE}) for all templates`);
+            cy.get(CANCEL_DELETE).click();
+            cy.get(DELETE_DIALOG).should('not.exist');
+            mappingRow(NEWS_TYPE).find(DELETE).click();
+            cy.get(CONFIRM_DELETE).click();
             cy.get(EMPTY, {timeout: LOAD_TIMEOUT}).should('contain.text', 'No mapping yet.');
             mappingRow(NEWS_TYPE).should('not.exist');
         });
@@ -340,7 +382,8 @@ describe('Open Graph & schema.org mapping screen', () => {
 
         it('deletes the template mapping', () => {
             mappingRow(PAGE_TYPE, TEMPLATE).find(DELETE).click();
-            mappingRow(PAGE_TYPE, TEMPLATE).find(CONFIRM_DELETE).click();
+            cy.get(DELETE_DIALOG).should('contain.text', `for the template ${TEMPLATE}`);
+            cy.get(CONFIRM_DELETE).click();
             cy.get(EMPTY, {timeout: LOAD_TIMEOUT}).should('contain.text', 'No mapping yet.');
         });
     });

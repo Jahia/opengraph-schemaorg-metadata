@@ -160,6 +160,17 @@ public class OpenGraphService {
     }
 
     /**
+     * A cached page with the tags of the site depends on this path, and {@link MappingCacheListener} flushes it when a
+     * mapping of the site changes.
+     *
+     * @return the path of the settings node of the site, such as {@code /sites/digitall/opengraph-schemaorg-metadata},
+     * which may not exist yet
+     */
+    public static String settingsPath(String sitePath) {
+        return sitePath + "/" + SETTINGS_NODE_NAME;
+    }
+
+    /**
      * Removes the cached mappings of a site. The next read loads them from the repository again.
      */
     void clearMappings(String sitePath) {
@@ -174,7 +185,7 @@ public class OpenGraphService {
     }
 
     private static List<TypeMapping> readMappings(String sitePath) {
-        String settingsPath = sitePath + "/" + SETTINGS_NODE_NAME;
+        String settingsPath = settingsPath(sitePath);
         try {
             return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, Constants.EDIT_WORKSPACE, null, session -> {
                 if (!session.nodeExists(settingsPath)) {
@@ -441,7 +452,7 @@ public class OpenGraphService {
      */
     public void deleteMapping(JCRSiteNode site, String nodeType, String templateName) throws RepositoryException {
         String template = templateOrNull(templateName);
-        String settingsPath = site.getPath() + "/" + SETTINGS_NODE_NAME;
+        String settingsPath = settingsPath(site.getPath());
         JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(JCRSessionFactory.getInstance().getCurrentUser(),
                 Constants.EDIT_WORKSPACE, null, session -> {
                     if (!session.nodeExists(settingsPath)) {

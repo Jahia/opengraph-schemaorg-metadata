@@ -5,10 +5,10 @@ head of a live page and of a preview page. A site administrator maps a content t
 type. The mapping also names the property of the content type that fills each property of a vocabulary. An editor sees
 the resulting values in the Content Editor, and can replace them for one content.
 
-The module is not meant for a site whose templates already write Open Graph tags or schema.org values. The render
-filter adds its tags before the first `</head>`, and it does not read the tags that the template wrote. A page of such
-a template then holds both. A template mapping with both vocabularies off stops the module on a template that writes
-its own values.
+A template can write its own Open Graph tags. When a mapping applies to a page, the render filter removes the
+template tag of each property that the module writes. Then it adds its own tags before the first `</head>`. The render
+filter does not read the schema.org values of the template. A template that writes its own JSON-LD block therefore
+gives a page with two blocks. A template mapping with schema.org off stops the module on such a template.
 
 ## Requirements Overview
 
@@ -27,7 +27,7 @@ its own values.
 | Priority | Quality goal | Scenario |
 |---|---|---|
 | 1 | Security | A value that holds markup, such as `"` or `</script>`, reaches the head of the page encoded and adds no element. A user without `openGraphSchemaOrgMetadataManage` cannot create a mapping or change its values through any API. |
-| 2 | Time behaviour of the live page | The render filter reads the mappings of a site from memory. The service reads them from the repository again only after a change of the mappings of that site. |
+| 2 | Time behaviour of the live page | The HTML cache of Jahia serves a live page with its tags, so the render filter runs again only after a flush of the page. The render filter reads the mappings of a site from memory. The service reads them from the repository again only after a change of the mappings of that site. |
 | 3 | Conformity to the protocols | A tag holds a value of the kind that its Open Graph property takes, and a structured property, such as `og:video:width`, follows its root. |
 | 4 | Feedback to the editor | The Content Editor shows the values of the edit workspace, and a tag that a text field fills changes while the editor types. |
 

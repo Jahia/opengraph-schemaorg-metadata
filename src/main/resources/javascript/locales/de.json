@@ -18,7 +18,10 @@
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "confirmDelete": "Löschen bestätigen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "deleteTitle": "Zuordnung löschen?",
+      "deleteMessage": "Die Zuordnung von {{contentType}} für das Template {{template}} wird gelöscht.",
+      "deleteMessageAnyTemplate": "Die Zuordnung von {{contentType}} für alle Templates wird gelöscht."
     }
   },
   "preview": {

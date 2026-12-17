@@ -1,16 +1,7 @@
-import { gql } from "@apollo/client";
+import { graphql, type VariablesOf } from "gql.tada";
+import type { Result } from "../gqlResult.ts";
 
-export type SourceChoicesData = {
-  jcr: {
-    nodeByPath: {
-      openGraphSourceChoices: { property: string; choices: { value: string; label: string }[] }[] | null;
-    } | null;
-  } | null;
-};
-
-export type SourceChoicesVariables = { path: string; nodeType: string; language: string };
-
-export const SOURCE_CHOICES_QUERY = gql`
+export const SOURCE_CHOICES_QUERY = graphql(`
   query openGraphSchemaOrgMetadataSourceChoices($path: String!, $nodeType: String!, $language: String!) {
     jcr {
       nodeByPath(path: $path) {
@@ -24,4 +15,8 @@ export const SOURCE_CHOICES_QUERY = gql`
       }
     }
   }
-`;
+`);
+
+export type SourceChoicesData = Result<typeof SOURCE_CHOICES_QUERY>;
+
+export type SourceChoicesVariables = VariablesOf<typeof SOURCE_CHOICES_QUERY>;

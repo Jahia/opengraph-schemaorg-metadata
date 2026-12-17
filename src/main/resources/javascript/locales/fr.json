@@ -18,7 +18,10 @@
       "edit": "Modifier",
       "delete": "Supprimer",
       "confirmDelete": "Confirmer la suppression",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "deleteTitle": "Supprimer la correspondance ?",
+      "deleteMessage": "La correspondance de {{contentType}} pour le template {{template}} sera supprimée.",
+      "deleteMessageAnyTemplate": "La correspondance de {{contentType}} pour tous les templates sera supprimée."
     }
   },
   "preview": {

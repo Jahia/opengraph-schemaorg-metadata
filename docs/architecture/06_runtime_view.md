@@ -10,22 +10,39 @@ sequenceDiagram
     participant Service as OpenGraphService
     participant JCR
     Crawler->>Chain: GET a live page
-    Chain->>Filter: HTML of the page, after AggregateCacheFilter
-    Filter->>Filter: find the first </head>
-    Filter->>Service: resolve(main resource, locale)
-    Service->>JCR: read the mappings on a cache miss
-    Service-->>Filter: Open Graph tags, with a node for each URL
-    Filter->>Service: resolveSchemaOrg(main resource, locale)
-    Service-->>Filter: schema.org entity, with a node for each URL
-    Filter->>Filter: build each absolute URL, encode each value
-    Filter-->>Chain: HTML with the meta tags and the JSON-LD block before </head>
-    Chain-->>Crawler: page
+    alt the HTML cache holds the page
+        Chain-->>Crawler: page from the HTML cache, with its tags
+    else the HTML cache does not hold the page
+        Chain->>Filter: HTML of the template, inside CacheFilter
+        Filter->>Filter: find the first </head>
+        Filter->>Filter: add the site node and the settings path to the dependencies of the page
+        Filter->>Service: resolve(main resource, locale)
+        Service->>JCR: read the mappings on a miss of the mapping cache
+        Service-->>Filter: Open Graph tags, with a node for each URL
+        Filter->>Service: resolveSchemaOrg(main resource, locale)
+        Service-->>Filter: schema.org entity, with a node for each URL
+        Filter->>Filter: build each absolute URL, encode each value, add each node to the dependencies of the page
+        Filter->>Filter: remove the meta tags of the template for the same properties
+        Filter-->>Chain: HTML with the meta tags and the JSON-LD block before </head>
+        Chain->>Chain: CacheFilter stores the page and its dependencies
+        Chain-->>Crawler: page
+    end
 ```
+
+The filter runs at priority 17, so `CacheFilter`, at 16.5, stores its output. The HTML cache applies in live mode only,
+so a preview page runs the filter on each request. The input of the filter is the HTML of the template. In that HTML,
+a fragment that the template renders apart, such as an area, is a placeholder.
 
 The filter applies to the `page` configuration, in live mode and in preview mode, for the `html` template type, and not
 to an Ajax request. Its condition `ModuleOnSiteCondition` requires the module on the site of the request. When the HTML has no `</head>`,
 or when no mapping applies, the filter returns the HTML unchanged. A `RepositoryException` writes a warning to the log
-and leaves the page unchanged.
+and leaves the page unchanged. In live mode, the HTML cache then keeps the page without tags until a flush of the
+page.
+
+Before it adds its tags, the filter removes each meta tag of the head whose `property`, or else `name`, is a property
+of its tags. It also removes a structured property of one of them, such as `og:image:width` for `og:image`. A template
+tag of another property stays. The log reports the first replacement of each property on each site at the level INFO, and
+each replacement at the level DEBUG.
 
 `OpenGraphFilter.absoluteUrl` builds the absolute URL of a node in the live workspace, in both modes, so a preview page
 gives the URLs of the live page:
@@ -67,6 +84,7 @@ sequenceDiagram
     Guard-->>API: no exception when the user holds the permission
     API-->>CE: saved node
     Listener->>Service: clearMappings(site path), on the JCR event of the settings node
+    Listener->>Listener: flush the cached pages that depend on the settings path
     CE-->>Screen: onClosedCallback
     Screen->>API: openGraphMappings
 ```

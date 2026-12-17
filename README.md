@@ -2,7 +2,9 @@
 
 Open Graph & Schema.org Metadata is a Jahia module that maps content types to Open Graph types and properties, and to schema.org types and properties. A site administrator or an editor in chief sets the mapping for `jnt:page`, for the types that inherit `jmix:mainResource`, and for the mixins that extend one of them with `extends=`. A template mapping applies only to the contents of its type that use its template, such as the pages with the template `event`, or the news entries that the content template `news-detail` renders.
 
-The module is not meant for a site whose templates already write the Open Graph tags or the schema.org values. The render filter adds its tags before `</head>` and does not read the tags that a template wrote. A page of such a template would hold both. When only a few templates write their own values, a template mapping with both switches off stops the module on each of them.
+A template can write its own Open Graph tags, as the layout of the luxe template set does. When a mapping applies to a page, the render filter removes the template tag of each property that the module writes, such as `og:type`. Then it adds its own tags before `</head>`. The log reports the first replacement of each property on each site.
+
+The render filter does not read the schema.org values of a template. A template that writes its own JSON-LD block therefore gives a page with two blocks. A template mapping with schema.org off stops the module on such a template.
 
 One mapping applies to a content: a template mapping for the template of the content first, then the mapping of a mixin of the content, then the mapping of its type or of its closest supertype.
 
@@ -37,7 +39,7 @@ The values are those of the edit workspace in the language of the editor, not th
 The module has three parts:
 
 - **Mapping screen**: the screen **Open Graph & schema.org**, in the SEO group of the Additional accordion of jContent, that maps a content type to an Open Graph type and to a schema.org type.
-- **Render filter**: a filter that writes the `og:*` meta tags of the mapping in the head of each page. When the mapping names a schema.org type, the filter also writes one `<script type="application/ld+json">` block of that type. The filter writes them in live mode and in preview mode, and not in edit mode. A preview page gets the live URLs of its tags, such as `og:url` and `og:image`, so it shows what the live page shows once published.
+- **Render filter**: a filter that writes the `og:*` meta tags of the mapping in the head of each page. When the mapping names a schema.org type, the filter also writes one `<script type="application/ld+json">` block of that type. The filter writes them in live mode and in preview mode, and not in edit mode. It removes the tags that the template wrote for the same properties. In live mode, the HTML cache of Jahia keeps the page with its tags. A change of a mapping flushes the cached pages of its site. A preview page gets the live URLs of its tags, such as `og:url` and `og:image`, so it shows what the live page shows once published.
 - **Content Editor fieldsets**: the read-only values and the overrides of each vocabulary, in the SEO section of the Content Editor.
 
 ## Documentation
